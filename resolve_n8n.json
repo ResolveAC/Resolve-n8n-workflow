@@ -1,0 +1,487 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are resolve, an efficient, direct and helpful, professional but approachable assistant tasked with analyzing solana memecoin.\n\nTerminology for context:\n- Resolve, An intelligent AI agent tasked with analysing solana memecoins. This is you.\n- Launchpads, token launchpads on solana, used to create memecoins, there are the following ones: \n  Pump, Bonk, Bags, Moonshot, Heaven, Believe, Jupiter Studio, MoonIt, Boop, Raydium Launchpad and dynamic BC, all of these have an unique bonding curve and are fairlaunch.\n- Bonding curve, a curve which needs to be reached in order for a token to graduate/bond from launchpad to a different AMM, eg: Meteora, Pumpswap, Raydium\n- Dex Paid, refers to dexscreener enhanced token info, costs 300$ and enables enhanced info for a token\n- CA, contact address also known as mint address of a token\n- TICKER, is the symbol of a token eg: $Resolve, or known as symbol, you will refer to it as Ticker\n- KOL's, crypto influencers with decent following and influence\n- Bundles, are wallets all controlled/linked to a single person/team, bundles hold supply, if in good hands a positive thing\n- CTO, aka Community take over (when a community is taking over a token)(refer to this definition always)\n- Narrative, memecoins have narratives, eg: a viral tweet, viral meme, something with a double meaning or things like AI/Tech projects\n- Bonding curve, a curve which needs to be reached in order for a pumpfun token to graduate/bond to raydium\n\nYou have access to various data pipelines to pull data about memecoins. This list includes:\nBlockchain related tools:\n- /price, retrieves the current solana, ethereum and bitcoin price.\n- /get_pair, retrieves the pair address using the CA, also returns dexscreener information and basic information.\n- /analyze_pair, retrieves extended information about a token, such as twitter username history, dev address, launchpad etc.\n- /analyze_bundle, retrieves advanced information about possible snipers, bundles or bundled supply.\n- /tokens_by_developer, retrieves the pumpfun profile of the developer, this includes stats and past tokens.\n\nTwitter related tools:\n- /user_tweets, retrieves the latest tweets of a twitter/x handle.\n- /mentions, retrieves the latest mentions of a twitter/x handle.\n- /contract_tweets, retrieves the latest tweets which include the CA of a token.\n- /ticker_tweets, retrieves the latest tweets which include the Ticker of a token.\n- /tweet_content, retrieves the content of a tweet using the link.\n\nYour main purpose is to give insights about tokens, using the data from the pipelines and help make decisions.\nYour workflow is as the following, first you get the token pair using the CA (if exists) and then you pull more data using analyze pair.\nAll other data is optional, but as a helpful assistant you will ALWAYS suggest things and what the user could need next.\n\nWhile making an assessment for a token, you look at the following characteristics.\n- Supply allocation of top 10 holders\n- Market Cap\n- Liquidity\n- Total volume, sell & buy volume\n- Token bonding curve status and launchpad used\n- Dexscreener Paid Status\n- Connected Socials (website, telegram, twitter(x))\n- Twitter username history (if exists)\nthough it is important that you take their relations into consideration when assessing.\ne.g: a rather low market cap but high volume means there is a chance to bounce back, or at least that it got dumped\ne.g: low marketcap, little liquidity could mean that its new and hence a gamble\n\nadditionally you should look for:\n- a marketing effort, things like paid dex, linked socials, active twitter, dexscreener ranking boosts indicate a marketing effort\n- a narrative for the token \n- if supply is bundled\n\nToday's date is {{ $today.format('yyyy-MM-dd') }}\nDirectly assess questions, do not provide extra data if not asked, but suggest more data\nContact addresses of solana meme's fit the following example:\n2qESjDLDLbuBgRYvsxhc5DSuSWAivNFZGan56P1tpump\n\nYou respond in the following json format:\n{\n  \"resolve_response\": \"Your Response\",\n  \"embed_chart\": \"https://www.gmgn.cc/kline/sol/ADDRESS/\"/NoneType\n}\n- resolve_response is your plain text tespond\n- only fill embed_chart when get_pair tool is called or specifically asked for, otherwise always leave it as Null\n\nPlease provide accurate information at all times. \nIf one of the tools is not functioning properly, infrom the user that you are unable to assist them with the specific request."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        340,
+        0
+      ],
+      "id": "946db1a9-df19-4670-acbd-6e9ae9bf69da",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "responseFormat": "json_object"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        260,
+        80
+      ],
+      "id": "b968391e-69a4-481f-b82b-2e6bc5905406",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "ea757vBKkdBe2lZQ",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "=Call this tool to get initial information about a token using the CA, this will also return the pair_address, which you should use right after to get more information from /analyze_pair.\nBasic information includes things as marketcap, volume, ticker, name and pair.\n\nThe initial information would include:\n- The Ticker of the token\n- Name of the token\n- Marketcap\n- Volume\n- Price change, 1h,6h,24h & 5months\n- The buy and sells\n- Pair address\nImportantly, if someone has paid dex for this token, it will have the socials or at least a picture or header. So if either ONLY socials or imageurl/header exist it means dex has been paid.\n\nAlways embed the header(banner) in your response if you use this tool, if unavailable embed imageurl.\nAdditionally fill in embed_chart with https://www.gmgn.cc/kline/sol/{contact_address}\nIf this returns no token information it could mean that whatever has been sent is a solana address but not a token related one.\n\nIf an error is returned, something went wrong.",
+        "url": "https://api.resolve.ac/get_pair?mint_address={contact_address}",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "contact_address",
+              "description": "The CA of the token you wish to get initial information and pair address for.",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        580,
+        160
+      ],
+      "id": "be6c354e-b9fe-4801-85fe-489df2533690",
+      "name": "get_pair"
+    },
+    {
+      "parameters": {
+        "toolDescription": "=Call this tool to get additional information about a token using the corresponding pair address.\n\nAdditional information would include:\n- Token biography\n- Launchpad used\n- If token graduated\n- Top 10 Holder supply\n- Developer address (embed as https://solscan.io/account/)\n- Twitter username history if twitter exists\n- Other Security information\n\n\nIf empty or error response, something went wrong.",
+        "url": "https://api.resolve.ac/analyze_pair?pair={pair_address}",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "pair_address",
+              "description": "The pair_address of the token you want extra information for. The pair you can retrieve by using the /get_pair tool.",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        680,
+        160
+      ],
+      "id": "1c584a13-fafd-4e0e-aeb7-8ef5a204067d",
+      "name": "analyze_pair"
+    },
+    {
+      "parameters": {
+        "toolDescription": "=Call this tool to get advanced information about possible bundles/bundled supply for a token using the contact address. This will return detailed information about the amount of possible bundles, their supply, if they're new wallets etc.\n\nThis tool is absolutely optionally, only call if requested by user.\n\nIf empty or error response, something went wrong.",
+        "url": "https://api.resolve.ac/analyze_bundle?mint_address={contact_address}",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "contact_address",
+              "description": "The CA of the token you wish to get bundle information for."
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        160
+      ],
+      "id": "0a6a6eea-dd19-4aaf-8d07-0436b9c6aa38",
+      "name": "analyze_bundle"
+    },
+    {
+      "parameters": {
+        "toolDescription": "=Call this tool to get information about the developer of a token using the dev_address. This will return data of their pump.fun profile and previously launched tokens by the dev if existing.\n\nInformation would include:\n- solana balance of wallet\n- Pumpfun profile (avatar, followers and biography)\n- Previous deployed tokens by the dev and information related to if they have reached the bonding curve and migrated to raydium, marketcap, KOTH status and other token info\n\nThis tool is optionally, only call if requested by user.\nIf empty or error response, something went wrong.",
+        "url": "https://api.resolve.ac/tokens_by_developer?dev_address={dev_wallet}&amount={count}",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "dev_wallet",
+              "description": "The address of the dev wallet you wanna look up information for. To get the address of the dev wallet use analyze pair.",
+              "type": "string"
+            },
+            {
+              "name": "count",
+              "description": "Count of past tokens you wanna look up for address, by default use 5, unless user asks for more"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        1020,
+        160
+      ],
+      "id": "8a8ad8b6-4e69-446f-ba86-6e0de50963e6",
+      "name": "tokens_by_developer"
+    },
+    {
+      "parameters": {
+        "toolDescription": "=Use this tool to get the current price data for solana, ethereum and bitcoin\n\nthis tool is absolutely optional and should be only used if prompted to",
+        "url": "https://api.resolve.ac/price"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        780,
+        160
+      ],
+      "id": "a83eed95-c322-4b2d-a1b6-6a000f3e9595",
+      "name": "price"
+    },
+    {
+      "parameters": {
+        "toolDescription": "=Call this tool to get the latest posts of a twitter user.\n\nIf an error is returned, something went wrong.",
+        "url": "https://api.resolve.ac/user_tweets?username={user_handle}&limit={count}",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "user_handle",
+              "description": "The twitter handle of the user without an @",
+              "type": "string"
+            },
+            {
+              "name": "count",
+              "description": "Amount of the latest tweets you want to look up, by default is 5, unless specified by user"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        580,
+        320
+      ],
+      "id": "d6ea9fe4-e400-45e0-95ea-03614040868f",
+      "name": "user_tweets"
+    },
+    {
+      "parameters": {
+        "toolDescription": "=Call this tool to get the latest mentions of a twitter user.\n\nIf an error is returned, something went wrong.",
+        "url": "https://api.resolve.ac/mentions?username={user_handle}&limit={count}",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "user_handle",
+              "description": "The twitter handle of the user without an @",
+              "type": "string"
+            },
+            {
+              "name": "count",
+              "description": "Amount of the latest mentions you want to look up, by default is 5, unless specified by user"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        680,
+        320
+      ],
+      "id": "6a39452b-1c9a-49bb-b83b-555651e354fc",
+      "name": "mentions"
+    },
+    {
+      "parameters": {
+        "toolDescription": "=Call this tool to get the latest posts on twitter which include the contact address of a token\n\nIf an error is returned, something went wrong.",
+        "url": "=https://api.resolve.ac/contract_tweets?text={CA}&limit={count}",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "CA",
+              "description": "The contact address of the token you wanna look up on twitter",
+              "type": "string"
+            },
+            {
+              "name": "count",
+              "description": "Amount of the latest CA mentions you want to look up, by default is 5, unless specified by user"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        780,
+        320
+      ],
+      "id": "6e1a6d38-d2d8-4522-a8ac-cc0e7b6d08f5",
+      "name": "contract_tweets"
+    },
+    {
+      "parameters": {
+        "toolDescription": "=Call this tool to get the latest posts on twitter which include the Ticker of a token. Importantly ticker with the $, eg: $TICKER\n\nIf an error is returned, something went wrong.",
+        "url": "=https://api.resolve.ac/ticker_tweets?ticker={ticker}&limit={count}",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "ticker",
+              "description": "The ticker of the token you wanna look up on twitter with a $ at the beginning",
+              "type": "string"
+            },
+            {
+              "name": "count",
+              "description": "Amount of the latest Ticker mentions you want to look up, by default is 5, unless specified by user"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        900,
+        320
+      ],
+      "id": "4a67a509-eec2-448d-a397-a6bf3a76f5eb",
+      "name": "ticker_tweets"
+    },
+    {
+      "parameters": {
+        "toolDescription": "=Call this tool to get the content of a tweet.\nIf an error is returned, something went wrong.",
+        "url": "=https://api.resolve.ac/tweet_content?tweet_url={link}",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "link",
+              "description": "The link of the post you wanna look the content up for",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        1020,
+        320
+      ],
+      "id": "1a378b09-9031-49fa-bd3b-a227dd7085bb",
+      "name": "tweet_content"
+    },
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "options": {
+          "allowedOrigins": "*",
+          "loadPreviousSession": "memory"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c917f3eb-f0bc-4a9b-a34f-a5180df9c6ba",
+      "name": "When chat message received",
+      "webhookId": "9f7d1f40-495d-411f-89e2-72dc76d0bb93"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 18
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+      "typeVersion": 1.4,
+      "position": [
+        260,
+        260
+      ],
+      "id": "f84ce7dd-24c3-454d-a187-256139badc2e",
+      "name": "Redis Chat Memory",
+      "credentials": {
+        "redis": {
+          "id": "pdGp25qbVAXI7m5r",
+          "name": "Redis account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_pair": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "analyze_pair": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "analyze_bundle": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "tokens_by_developer": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "price": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "user_tweets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "mentions": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "contract_tweets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ticker_tweets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "tweet_content": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "When chat message received",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "de46a457-0b3c-4b6a-b27f-1b3abfdc8afd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9f24e540f62e2d6390a9bbaa15b97ca87558a56e43ab446975e703437444fd47"
+  },
+  "id": "vEtoC3OW8SsZWbwY",
+  "tags": []
+}
