@@ -8,4 +8,4 @@ As Resolve will apply for the colosseum.org hackathon.
 
 # Copyright and License
 
-We encourage fellow builders to built upon our base, therefore commercial usage is allowed but source has to be made available
+We encourage fellow builders to build upon our base, therefore commercial usage is allowed but source has to be made available
